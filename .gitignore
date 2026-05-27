@@ -1,0 +1,46 @@
+# Kubernetes
+*.kubeconfig
+kubeconfig
+*.kubectx
+
+# ArgoCD
+argocd-auth-token
+argocd-password
+
+# Secrets
+*.dec
+*.decrypted
+!secrets/sops/*.enc
+!secrets/sops/.sops.yaml
+
+# kind
+.kind
+kind.yaml
+
+# Local development
+*.local
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Build
+__pycache__/
+*.pyc
+*.pyo
+dist/
+build/
+*.egg-info/
+
+# Docker
+.docker/
+docker-compose.override.yml
+
+# Logs
+*.log

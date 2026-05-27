@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prod
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    app.kubernetes.io/part-of: gitops-demo
+    cost-center: cc-001
+    team: platform
+    environment: production
+  annotations:
+    gitops/owner: devops-team
+    gitops/repo: https://github.com/raman01211/gitops-workflow-demo.git

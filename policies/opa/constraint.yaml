@@ -1,0 +1,17 @@
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sAllowedRegistries
+metadata:
+  name: prod-allowed-registries
+spec:
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+    namespaces:
+      - "prod"
+  parameters:
+    registries:
+      - "docker.io/"
+      - "gcr.io/"
+      - "ghcr.io/"
+      - "quay.io/"

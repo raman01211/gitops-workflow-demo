@@ -1,0 +1,49 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: backend-appset
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - environment: dev
+            namespace: dev
+            cluster: in-cluster
+          - environment: staging
+            namespace: staging
+            cluster: in-cluster
+          - environment: prod
+            namespace: prod
+            cluster: in-cluster
+  template:
+    metadata:
+      name: "backend-{{environment}}"
+      labels:
+        app.kubernetes.io/name: backend
+        app.kubernetes.io/part-of: gitops-demo
+        environment: "{{environment}}"
+    spec:
+      project: gitops-demo
+      source:
+        repoURL: https://github.com/raman01211/gitops-workflow-demo.git
+        targetRevision: main
+        path: "apps/backend/overlays/{{environment}}"
+      destination:
+        server: "{{cluster}}"
+        namespace: "{{namespace}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+          allowEmpty: false
+        syncOptions:
+          - CreateNamespace=false
+          - PruneLast=true
+          - ApplyOutOfSyncOnly=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 3m

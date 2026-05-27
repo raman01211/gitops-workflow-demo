@@ -1,0 +1,26 @@
+version: "3.9"
+services:
+  kind:
+    image: kindest/node:v1.31.0
+    privileged: true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "6443:6443"
+    command: ["kind", "create", "cluster", "--name=gitops-demo"]
+
+  argocd-cli:
+    image: argoproj/argocd:v2.12.0
+    depends_on:
+      - kind
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        apk add --no-cache kubectl curl &&
+        while ! curl -sk https://host.docker.internal:6443/healthz; do sleep 2; done &&
+        argocd login host.docker.internal:6443 --insecure --username admin --password $$(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath={.data.password} | base64 -d) &&
+        tail -f /dev/null
+    environment:
+      - KUBECONFIG=/etc/kubernetes/admin.conf
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
